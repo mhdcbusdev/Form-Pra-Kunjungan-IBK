@@ -546,6 +546,24 @@ input.err,select.err,textarea.err{border-color:var(--red);background:var(--red-s
     return s;
   }
 
+  /* Waktu pengisian (jam perangkat pengisi), dipaksa ke zona WIB
+     supaya tetap benar walau jam perangkat beda zona.
+     Hasil: "dd/MM/yyyy HH:mm:ss" */
+  function waktuPengisian(){
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).formatToParts(new Date()).forEach(function(x){ p[x.type] = x.value; });
+      return p.day + '/' + p.month + '/' + p.year + ' ' +
+             p.hour + ':' + p.minute + ':' + p.second;
+    } catch (e) {
+      return '';   /* biar server yang mengisi kalau browser lama */
+    }
+  }
+
   /* ---------- Kirim ---------- */
   $('#form').addEventListener('submit', function(ev){
     ev.preventDefault();
@@ -619,6 +637,7 @@ input.err,select.err,textarea.err{border-color:var(--red);background:var(--red-s
       jam_obat              : $('#jam_obat').value.trim(),          /* kol X  */
       jam_tenang            : $('#jam_tenang').value.trim(),        /* kol Y  */
       form_id               : 'ibk-web',                            /* kol Z  */
+      waktu_pengisian       : waktuPengisian(),                      /* kol AC */
       klinik_url            : CFG.KLINIK_URL || ''
     };
 
